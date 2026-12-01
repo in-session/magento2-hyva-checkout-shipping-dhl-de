@@ -4,6 +4,7 @@ DHL Germany partner module for Magento
 - Github Link: https://github.com/netresearch/dhl-shipping-m2
 - Docs: https://github.com/netresearch/dhl-module-carrier-paket/wiki/Documentation-English
 - Reference: https://www.dhl.de/de/geschaeftskunden/paket/versandsoftware/partnersysteme/magento.html
+- Supports Hyvä Checkout 1.3.x and 3.x. On Hyvä Checkout 3.x, keep `Hyva_CheckoutV1bc` enabled.
 
 ## Features
 - Print DHL labels for parcels: Fast and easy label creation of your standard domestic and cross border orders incl. its optional services
