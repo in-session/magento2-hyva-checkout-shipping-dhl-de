@@ -54,18 +54,14 @@ class GoGreenPlus extends ShippingOptions
      * Handles state updates from the parent component (DeliveryOptions).
      * Reacts to changes in disabled/hidden state.
      *
-     * @param mixed ...$args
+     * @param array $state
      * @return void
      */
-    public function onUpdateState(...$args): void
+    public function onUpdateState(array $state): void
     {
-        // Handles both array-based and variadic Magewire event arguments.
-        if (isset($args[0]) && is_array($args[0])) {
-            $args = $args[0];
-        }
-        $activeService = $args[0] ?? null;
-        $isDisabled = (bool)($args[1] ?? false);
-        $isHidden = (bool)($args[2] ?? false);
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
 
         if (($isHidden || $isDisabled) && $this->goGreenPlusEnabled) {
             $this->clearValue();

@@ -56,7 +56,7 @@ class ParcelPackstation extends ShippingOptions implements EvaluationInterface
         'shipping_address_activated'   => 'refreshShippingAddress',
         'parcel_packstation_saved'     => 'setPackstation',
         'parcel_packstation_removed'   => 'clearPackstation',
-        'dhlPostnumberUpdated'         => 'updatedDeliveryLocationCustomerPostnumber',
+        'dhlPostnumberUpdated'         => 'onDhlPostnumberUpdated',
         'updateState'                  => 'onUpdateState',
     ];
 
@@ -152,18 +152,16 @@ class ParcelPackstation extends ShippingOptions implements EvaluationInterface
      * Handles state updates from the parent component.
      * Resets state if hidden while active, and updates disabled/hidden flags.
      *
-     * @param array $activeServiceCodes
-     * @param bool $isDisabled
-     * @param bool $isHidden
-     * @param array $shippingAddress
+     * @param array $state
      * @return void
      */
-    public function onUpdateState(
-        array $activeServiceCodes,
-        bool $isDisabled,
-        bool $isHidden,
-        array $shippingAddress = []
-    ): void {
+    public function onUpdateState(array $state): void
+    {
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
+        $shippingAddress = $state['shippingAddress'];
+
         if (($isHidden || $isDisabled) && $this->deliveryLocation['enabled']) {
             $this->resetData();
         }
@@ -293,13 +291,15 @@ class ParcelPackstation extends ShippingOptions implements EvaluationInterface
         $this->resetData();
     }
 
+    public function onDhlPostnumberUpdated(string $value): void
+    {
+        $this->updatedDeliveryLocationCustomerPostnumber($value);
+    }
+
     /**
      * Updates the customer postnumber in the delivery location and validates it.
-     *
-     * @param string $value
-     * @return void
      */
-    public function updatedDeliveryLocationCustomerPostnumber(string $value): void
+    public function updatedDeliveryLocationCustomerPostnumber(string $value): string
     {
         $this->deliveryLocation['customerPostnumber'] = $value;
         $this->validatePostnumber();
@@ -309,6 +309,8 @@ class ParcelPackstation extends ShippingOptions implements EvaluationInterface
             $this->deliveryLocation['customerPostnumber'],
             self::SERVICE_CODE
         );
+
+        return $value;
     }
 
     /**

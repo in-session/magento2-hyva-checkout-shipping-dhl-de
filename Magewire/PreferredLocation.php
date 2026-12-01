@@ -49,13 +49,15 @@ class PreferredLocation extends ShippingOptions
      * Handles state updates from the parent component.
      * If hidden while set, resets the value. Updates disabled/hidden state.
      *
-     * @param array $activeServiceCodes
-     * @param bool $isDisabled
-     * @param bool $isHidden
+     * @param array $state
      * @return void
      */
-    public function onUpdateState(array $activeServiceCodes, bool $isDisabled, bool $isHidden): void
+    public function onUpdateState(array $state): void
     {
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
+
         if (($isHidden || $isDisabled) && trim((string)$this->preferredLocation) !== '') {
             $this->clearValue();
         }

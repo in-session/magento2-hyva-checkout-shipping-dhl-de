@@ -7,12 +7,10 @@ use Magento\Framework\View\Element\Template;
 use Hyva\ShippingDhlDe\Magewire\PreferredDay;
 use Hyva\ShippingDhlDe\ViewModel\Tooltip;
 use Hyva\Checkout\ViewModel\Checkout\Formatter as FormatterViewModel;
-use Hyva\Theme\ViewModel\HyvaCsp;
 
 /** @var Escaper $escaper */
 /** @var Template $block */
 /** @var PreferredDay $magewire */
-/** @var HyvaCsp $hyvaCsp */
 /** @var Tooltip $tooltip */
 $tooltip = $viewModels->require(Tooltip::class);
 /** @var FormatterViewModel $formatterViewModel */
@@ -47,8 +45,7 @@ $selectedPreferredDay = trim((string) ($magewire->preferredDay ?? ''));
         <select id="<?= $escaper->escapeHtmlAttr($inputId) ?>"
                 name="preferred_day"
                 class="block w-full form-select grow renderer-select<?= ($magewire->disabled || !$hasAvailableDays) ? ' opacity-50 pointer-events-none' : '' ?>"
-                data-dhl-preferred-day-select
-                data-magewire-target="checkout.shipping.method.dhlpaket_bestway_preferred_day"
+                wire:model="preferredDay"
                 <?= ($magewire->disabled || !$hasAvailableDays) ? 'disabled' : '' ?>
                 <?= $magewire->fee > 0 ? 'aria-describedby="' . $escaper->escapeHtmlAttr($feeNoteId) . '"' : '' ?>>
             <option value=""<?= $selectedPreferredDay === '' ? ' selected' : '' ?>>
@@ -79,29 +76,3 @@ $selectedPreferredDay = trim((string) ($magewire->preferredDay ?? ''));
         <?php endif; ?>
     </div>
 </fieldset>
-
-<script>
-    if (!window.dhlPreferredDaySelectDelegationBound) {
-        window.dhlPreferredDaySelectDelegationBound = true;
-
-        document.addEventListener('change', function (event) {
-            const target = event.target instanceof Element ? event.target : null;
-            if (!target || !window.Magewire) {
-                return;
-            }
-
-            const select = target.closest('[data-dhl-preferred-day-select]');
-            if (!select) {
-                return;
-            }
-
-            const magewireTarget = select.dataset.magewireTarget || '';
-            if (!magewireTarget) {
-                return;
-            }
-
-            Magewire.emitTo(magewireTarget, 'preferredDaySelected', select.value || '');
-        });
-    }
-</script>
-<?php $hyvaCsp->registerInlineScript() ?>

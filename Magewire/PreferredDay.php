@@ -105,17 +105,14 @@ class PreferredDay extends ShippingOptions
      * Handles updates from the parent component.
      * Resets value if hidden while active, and updates state.
      *
-     * @param mixed ...$args
+     * @param array $state
      * @return void
      */
-    public function onUpdateState(...$args): void
+    public function onUpdateState(array $state): void
     {
-        if (count($args) === 1 && isset($args[0]) && is_array($args[0]) && array_key_exists(1, $args[0])) {
-            $args = $args[0];
-        }
-
-        $isDisabled = (bool)($args[1] ?? false);
-        $isHidden = (bool)($args[2] ?? false);
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
 
         $this->availableDays = $isHidden ? [] : $this->getAvailableDays();
 
@@ -249,10 +246,12 @@ class PreferredDay extends ShippingOptions
      * Handles updates when the preferred day is changed by the user.
      *
      * @param string|null $value
-     * @return void
+     * @return string|null
      */
-    public function updatedPreferredDay(?string $value): void
+    public function updatedPreferredDay(?string $value): ?string
     {
         $this->selectPreferredDay($value);
+
+        return $this->preferredDay;
     }
 }
