@@ -53,13 +53,15 @@ class NoNeighbor extends ShippingOptions
      * Handles state updates from the parent component (DeliveryOptions).
      * Reacts to changes in active codes, disabled, and hidden state.
      *
-     * @param array $activeServiceCodes
-     * @param bool $isDisabled
-     * @param bool $isHidden
+     * @param array $state
      * @return void
      */
-    public function onUpdateState(array $activeServiceCodes, bool $isDisabled, bool $isHidden): void
+    public function onUpdateState(array $state): void
     {
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
+
         // If the component should be hidden while it is still active, reset itself.
         if (($isHidden || $isDisabled) && $this->noNeighbor) {
             $this->clearValue();

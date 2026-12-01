@@ -49,13 +49,15 @@ class DeliveryType extends ShippingOptions
     /**
      * Updates the component state (hidden/disabled/active codes) based on broadcast from parent.
      *
-     * @param array $activeServiceCodes
-     * @param bool $isDisabled
-     * @param bool $isHidden
+     * @param array $state
      * @return void
      */
-    public function updateState(array $activeServiceCodes, bool $isDisabled, bool $isHidden): void
+    public function updateState(array $state): void
     {
+        $state = $state['state'] ?? $state;
+        $isDisabled = $state['isDisabled'];
+        $isHidden = $state['isHidden'];
+
         if (($isHidden || $isDisabled) && $this->selectedType !== null) {
             $this->resetFields();
         }
@@ -83,13 +85,15 @@ class DeliveryType extends ShippingOptions
      * Handles changes to the selected delivery type.
      *
      * @param string|null $value
-     * @return void
+     * @return string|null
      */
-    public function updatedSelectedType(?string $value): void
+    public function updatedSelectedType(?string $value): ?string
     {
         $this->selectedType = $value ?? null;
         $isActive = $this->selectedType !== null && $this->selectedType !== '';
         $this->persistFieldUpdate('details', (string)$this->selectedType, DhlCodes::SERVICE_OPTION_DELIVERY_TYPE);
         $this->emitUp($isActive ? 'requestExclusive' : 'releaseExclusive', DhlCodes::SERVICE_OPTION_DELIVERY_TYPE);
+
+        return $this->selectedType;
     }
 }

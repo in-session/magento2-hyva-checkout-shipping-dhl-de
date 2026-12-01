@@ -357,11 +357,16 @@ class DeliveryOptions extends ShippingOptions
                 $isDisabled = true;
             }
 
-            if ($componentName === $parcelPackstationComponent) {
-                $this->emitTo($componentName, 'updateState', $activeCodes, $isDisabled, $isHidden, $this->shippingAddress);
-            } else {
-                $this->emitTo($componentName, 'updateState', $activeCodes, $isDisabled, $isHidden);
-            }
+            $this->emitTo($componentName, 'updateState', [
+                'state' => [
+                    'activeServiceCodes' => $activeCodes,
+                    'isDisabled' => $isDisabled,
+                    'isHidden' => $isHidden,
+                    'shippingAddress' => $componentName === $parcelPackstationComponent
+                        ? $this->shippingAddress
+                        : [],
+                ],
+            ]);
         }
     }
 

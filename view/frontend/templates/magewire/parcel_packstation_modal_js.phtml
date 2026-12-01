@@ -723,18 +723,16 @@ $heroicons = $viewModels->require(HeroiconsOutline::class);
                 
     window.addEventListener('checkout:init:evaluation', event => {
         hyvaCheckout.evaluation.registerValidator('validateDhlPostnumber', (element, component) => {
-            const dl = component?.data?.deliveryLocation || {};
-            const type = String(dl.type || '').toLowerCase();
-            const isLocker = type === 'locker';
-
+            const dl = component?.$wire?.$get?.('deliveryLocation')
+                ?? component?.data?.deliveryLocation
+                ?? {};
             const input = document.querySelector('[name="dhl_postnumber"], #dhl-postnumber');
+            const isLocker = input?.required || String(dl.type ?? '').toLowerCase() === 'locker';
             const val = (input?.value ?? dl.customerPostnumber ?? '').toString().trim();
             const isValid = /^\d{6,10}$/.test(val);
 
             if ((isLocker && val === '') || (val !== '' && !isValid) ) {
-                if (window.Livewire) {
-                    window.Livewire.emit('dhlPostnumberUpdated', val);
-                }
+                window.Magewire?.emit('dhlPostnumberUpdated', val);
                 hyvaCheckout.messenger.dispatch(
                     'shipping:method',
                     '<?= $escaper->escapeJs(__('Unable to save shipping information. Please check input data.')) ?>',
@@ -752,9 +750,7 @@ $heroicons = $viewModels->require(HeroiconsOutline::class);
             quoteData.dhl_postfiliale_id ||
             (quoteData.dhl_services && quoteData.dhl_services.length > 0)
         ) {
-            if (window.Livewire) {
-                window.Livewire.emit('refreshState');
-            }
+            window.Magewire?.emit('refreshState');
             if (typeof $wire !== 'undefined' && $wire.refreshState) {
                 $wire.refreshState();
             }
